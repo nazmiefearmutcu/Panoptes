@@ -577,7 +577,7 @@ export function Chart({
   function saveImage() {
     if (!api.current) return;
     const link = document.createElement('a');
-    link.download = 'crocodile-grafik.png';
+    link.download = 'panoptes-grafik.png';
     link.href = api.current.takeScreenshot().toDataURL();
     link.click();
   }

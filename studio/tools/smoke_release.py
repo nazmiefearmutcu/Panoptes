@@ -19,12 +19,12 @@ from urllib.request import ProxyHandler, Request, build_opener
 from zipfile import ZipFile
 
 if TYPE_CHECKING:
-    from .package_release import PREFIX, verify_release
+    from .package_release import release_prefix, verify_release
 else:
     if __package__:
-        from .package_release import PREFIX, verify_release
+        from .package_release import release_prefix, verify_release
     else:
-        from package_release import PREFIX, verify_release
+        from package_release import release_prefix, verify_release
 
 HTTP = build_opener(ProxyHandler({}))
 RULE = {
@@ -117,15 +117,15 @@ def smoke(archive: Path, legacy: Path | None) -> dict[str, object]:
         data = work / "data"
         data.mkdir()
         with ZipFile(archive) as release:
+            current = work / release_prefix(release).removesuffix("/")
             release.extractall(work)
-        current = work / PREFIX.removesuffix("/")
         with server(legacy or current, state, data) as origin:
             created = json.loads(http(origin, "/api/alerts", "POST", RULE))["rule"]
             http(origin, f"/api/alerts/{created['id']}", "PATCH", {"enabled": False})
             saved = json.loads(http(origin, "/api/alerts"))["rules"]
         with server(current, state, data) as origin:
             html = http(origin, "/")
-            if b"Crocodile Studio" not in html:
+            if not any(title in html for title in (b"Panoptes", b"Crocodile Studio")):
                 raise RuntimeError("Packaged HTML did not load")
             verified_assets = 0
             for path in manifest["sha256"]:

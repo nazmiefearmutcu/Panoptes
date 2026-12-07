@@ -48,6 +48,18 @@ def test_package_is_reproducible_and_does_not_overwrite(release_tree: Path, tmp_
     assert first.read_bytes() == second.read_bytes()
 
 
+def test_verify_previous_release_directory(release_tree: Path, tmp_path: Path) -> None:
+    current = tmp_path / "current.zip"
+    legacy = tmp_path / "legacy.zip"
+    release.build_release(release_tree, current)
+    with ZipFile(current) as source, ZipFile(legacy, "w") as target:
+        for name in source.namelist():
+            target.writestr(
+                "Crocodile-Studio/" + name.removeprefix(release.PREFIX), source.read(name)
+            )
+    assert release.verify_release(legacy) == release.verify_release(current)
+
+
 def test_packager_rejects_state_or_secret_inside_input_tree(
     release_tree: Path, tmp_path: Path
 ) -> None:

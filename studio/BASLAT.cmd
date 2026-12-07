@@ -5,7 +5,7 @@ pushd "%~dp0.."
 if errorlevel 1 exit /b 1
 where uv.exe >nul 2>nul
 if errorlevel 1 (
-  echo Crocodile Studio için uv gerekli. Kurulum: https://docs.astral.sh/uv/getting-started/installation/
+  echo Panoptes için uv gerekli. Kurulum: https://docs.astral.sh/uv/getting-started/installation/
   popd
   pause
   exit /b 1

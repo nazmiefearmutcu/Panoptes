@@ -322,8 +322,8 @@ function App() {
 
   return <div className="app-shell">
     <header className="masthead">
-      <button className="brand" onClick={() => setPage('chart')} aria-label="Crocodile Studio grafik çalışma alanı">
-        <img src="/favicon.svg" alt="" width="36" height="36" /><span>Crocodile <b>Studio</b></span>
+      <button className="brand" onClick={() => setPage('chart')} aria-label="Panoptes grafik çalışma alanı">
+        <img src="/favicon.svg" alt="" width="36" height="36" /><span>Panoptes</span>
       </button>
       <nav aria-label="Çalışma alanları" className="tabs">
         {tabs.map(({ id, label, icon: Icon }) => <button key={id} className={page === id ? 'current' : ''} onClick={() => setPage(id)}

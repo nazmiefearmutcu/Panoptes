@@ -1,4 +1,4 @@
-"""Read-only market data for Crocodile Studio."""
+"""Read-only market data for Panoptes."""
 
 # ruff: noqa: RUF001
 from __future__ import annotations

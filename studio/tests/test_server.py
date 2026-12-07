@@ -25,7 +25,7 @@ async def client(
 ) -> AsyncIterator[TestClient[Any, Any]]:
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
-    (dist / "index.html").write_text("<!doctype html><title>Crocodile Studio</title>", "utf-8")
+    (dist / "index.html").write_text("<!doctype html><title>Panoptes</title>", "utf-8")
     (dist / "favicon.svg").write_text("<svg/>", "utf-8")
     (dist / "assets" / "app.js").write_text("console.log('ok');", "utf-8")
 
@@ -408,7 +408,7 @@ def test_server_main_cli_paths(
     )
     server.main()
     assert len(ran) == 1
-    assert "Crocodile Studio" in capsys.readouterr().out
+    assert "Panoptes" in capsys.readouterr().out
 
     monkeypatch.setattr(sys, "argv", ["server.py", "--port", "0"])
     with pytest.raises(SystemExit):

@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#85f0d4"/><path d="m8 23 6-10 3 7 5-5 3 5h7l-4 7H12z" fill="#102035"/><path d="M26 22h3" stroke="#85f0d4" stroke-width="2" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Panoptes</title>
+  <rect width="64" height="64" rx="12" fill="#85f0d4"/>
+  <g fill="#102035" fill-rule="evenodd">
+    <path d="M4 34 20 18 38 14 60 30 44 46 26 50Zm9-1 14 10 14-3 10-9-14-10-14 3Z"/>
+    <path d="m32 20 9 11-9 13-9-11Zm0 6-3 7 3 5 3-7Z"/>
+  </g>
+</svg>

@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Crocodile Studio UI error:', error, info.componentStack);
+    console.error('Panoptes UI error:', error, info.componentStack);
   }
 
   private reset = () => {

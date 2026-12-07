@@ -1,4 +1,4 @@
-"""Shared keyless Yahoo Finance WebSocket stream for Crocodile Studio equities & markets."""
+"""Shared keyless Yahoo Finance WebSocket stream for Panoptes equities & markets."""
 
 # ruff: noqa: RUF001
 from __future__ import annotations

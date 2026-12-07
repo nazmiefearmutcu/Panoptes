@@ -1,4 +1,4 @@
-"""Native Windows desktop wrapper for Crocodile Studio using Edge WebView2."""
+"""Native Windows desktop wrapper for Panoptes using Edge WebView2."""
 
 # ruff: noqa: RUF001
 from __future__ import annotations
@@ -108,7 +108,9 @@ class _SingleInstanceLock:
         self.release()
 
 
-def _user32() -> ctypes.WinDLL:
+def _user32() -> ctypes.CDLL:
+    if sys.platform != "win32":
+        raise OSError("Windows window management requires user32.dll")
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
     user32.FindWindowW.restype = ctypes.c_void_p
@@ -126,7 +128,7 @@ def _user32() -> ctypes.WinDLL:
     return user32
 
 
-def _focus_existing_window(title: str = "Crocodile Studio") -> bool:
+def _focus_existing_window(title: str = "Panoptes") -> bool:
     if sys.platform != "win32":
         return False
     user32 = _user32()
@@ -183,7 +185,7 @@ class _BackgroundServer:
         try:
             site = web.TCPSite(runner, server.HOST, self.port)
             await site.start()
-            log.info("Crocodile Studio backend listening on http://%s:%s/", server.HOST, self.port)
+            log.info("Panoptes backend listening on http://%s:%s/", server.HOST, self.port)
             self._ready.set()
             await self._stop_event.wait()
         finally:
@@ -209,11 +211,11 @@ class _BackgroundServer:
 
 def _show_error_box(message: str) -> None:
     if sys.platform == "win32":
-        _user32().MessageBoxW(None, message, "Crocodile Studio", 0x10)
+        _user32().MessageBoxW(None, message, "Panoptes", 0x10)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Crocodile Studio native desktop app")
+    parser = argparse.ArgumentParser(description="Panoptes native desktop app")
     parser.add_argument("--port", type=int, default=server.DEFAULT_PORT)
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--dist", type=Path)
@@ -236,7 +238,7 @@ def main() -> None:
             backend.start()
             log.info("Headless mode started at %s", url)
             if sys.stdout is not None:
-                print(f"Crocodile Studio headless server: {url}", flush=True)
+                print(f"Panoptes headless server: {url}", flush=True)
             try:
                 while True:
                     time.sleep(0.5)
@@ -248,7 +250,8 @@ def main() -> None:
 
         with _SingleInstanceLock(state_dir) as lock:
             if not lock.acquire():
-                _focus_existing_window("Crocodile Studio")
+                if not _focus_existing_window("Panoptes"):
+                    _focus_existing_window("Crocodile Studio")
                 return
 
             log_path = _configure_logging(state_dir, False)
@@ -267,7 +270,7 @@ def main() -> None:
             try:
                 icon_path = server.BUNDLE_ROOT / "studio" / "public" / "favicon.ico"
                 webview.create_window(
-                    title="Crocodile Studio",
+                    title="Panoptes",
                     url=url,
                     width=1440,
                     height=900,
@@ -286,10 +289,10 @@ def main() -> None:
             finally:
                 backend.stop()
     except Exception as exc:
-        log.exception("Crocodile Studio baslatilamadi: %s", exc)
+        log.exception("Panoptes baslatilamadi: %s", exc)
         if server.FROZEN and not args.headless:
             detail = f"\n\nDetaylar: {log_path}" if log_path is not None else ""
-            _show_error_box(f"Crocodile Studio baslatilamadi:\n{exc}{detail}")
+            _show_error_box(f"Panoptes baslatilamadi:\n{exc}{detail}")
         raise
 
 

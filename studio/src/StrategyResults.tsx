@@ -52,7 +52,7 @@ function exportTrades(report: StrategyReport) {
       trade.entryPrice, trade.exitPrice, trade.quantity, trade.entryFee, trade.exitFee, trade.pnl, trade.returnPct, trade.barsHeld, trade.reason,
     ].join(','));
   }
-  download('crocodile-islemler.csv', rows.join('\n'));
+  download('panoptes-islemler.csv', rows.join('\n'));
 }
 
 function TradeLedger({ run }: { run: StrategyRun }) {
@@ -116,9 +116,9 @@ export function StrategyResults({ report, query, changed }: { report: StrategyRe
             for (const item of report.runs) for (const point of item.result.curve) {
               lines.push([item.label, utc(point.time), point.equity, point.benchmark, point.drawdownPct].join(','));
             }
-            download('crocodile-ozsermaye.csv', lines.join('\n'));
+            download('panoptes-ozsermaye.csv', lines.join('\n'));
           }}>Özsermaye CSV</button>
-          <button className="quiet-button" onClick={() => download('crocodile-strateji.json', JSON.stringify({ query, report }, null, 2), 'application/json')}>Test kaydı JSON</button>
+          <button className="quiet-button" onClick={() => download('panoptes-strateji.json', JSON.stringify({ query, report }, null, 2), 'application/json')}>Test kaydı JSON</button>
         </div>
       </details>
     </div>

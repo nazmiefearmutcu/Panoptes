@@ -1,4 +1,4 @@
-"""Build and check a deterministic Crocodile Studio release using local build inputs."""
+"""Build and check a deterministic Panoptes release using local build inputs."""
 
 from __future__ import annotations
 
@@ -14,9 +14,16 @@ from typing import Any, cast
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[2]
-PREFIX = "Crocodile-Studio/"
+PREFIX = "Panoptes/"
 MANIFEST = "RELEASE-MANIFEST.json"
-PROJECT_FILES = (".python-version", "LICENSE", "README.md", "pyproject.toml", "uv.lock")
+PROJECT_FILES = (
+    ".python-version",
+    "LICENSE",
+    "README.md",
+    "assets/logo.svg",
+    "pyproject.toml",
+    "uv.lock",
+)
 STUDIO_FILES = (
     "BASLAT.cmd",
     "NOTICE",
@@ -121,15 +128,21 @@ def zip_member(archive: ZipFile, name: str, body: bytes) -> None:
     archive.writestr(info, body, compress_type=ZIP_DEFLATED, compresslevel=9)
 
 
+def release_prefix(archive: ZipFile) -> str:
+    # Published releases through 0.17.0 use the original directory name.
+    return "Crocodile-Studio/" if "Crocodile-Studio/" + MANIFEST in archive.namelist() else PREFIX
+
+
 def verify_release(archive_path: Path) -> dict[str, Any]:
     with ZipFile(archive_path) as archive:
+        prefix = release_prefix(archive)
         names: set[str] = set()
         casefolded: set[str] = set()
         for info in archive.infolist():
             name = info.filename
-            if not name.startswith(PREFIX):
+            if not name.startswith(prefix):
                 raise ValueError(f"Unexpected ZIP prefix: {name}")
-            relative = checked_name(name.removeprefix(PREFIX))
+            relative = checked_name(name.removeprefix(prefix))
             if info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16) not in (
                 0,
                 stat.S_IFREG,
@@ -143,17 +156,17 @@ def verify_release(archive_path: Path) -> dict[str, Any]:
 
         if not (REQUIRED | {MANIFEST}) <= names:
             raise ValueError("Release is missing required files or the manifest")
-        manifest = json.loads(archive.read(PREFIX + MANIFEST))
+        manifest = json.loads(archive.read(prefix + MANIFEST))
         if not isinstance(manifest, dict) or manifest.get("format") != 1:
             raise ValueError("Unsupported release manifest")
         hashes = manifest.get("sha256")
         if not isinstance(hashes, dict) or hashes.keys() != names - {MANIFEST}:
             raise ValueError("ZIP members differ from the release manifest")
         for name, expected in sorted(hashes.items()):
-            with archive.open(PREFIX + name) as body:
+            with archive.open(prefix + name) as body:
                 if hashlib.file_digest(cast(Any, body), "sha256").hexdigest() != expected:
                     raise ValueError(f"SHA-256 mismatch: {name}")
-        package = json.loads(archive.read(PREFIX + "studio/package.json"))
+        package = json.loads(archive.read(prefix + "studio/package.json"))
         if manifest.get("studioVersion") != package["version"]:
             raise ValueError("Studio version differs from the release manifest")
     return manifest

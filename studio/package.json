@@ -1,6 +1,6 @@
 {
-  "name": "crocodile-studio",
-  "version": "0.17.0",
+  "name": "panoptes",
+  "version": "0.17.1",
   "private": true,
   "type": "module",
   "scripts": {

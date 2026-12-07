@@ -149,7 +149,7 @@ test('TechnicalAlerts and Settings render accessible status, metrics, and prefer
       initialTab="about"
     />,
   );
-  assert.ok(aboutSettingsHtml.includes('Crocodile Studio'));
+  assert.ok(aboutSettingsHtml.includes('Panoptes'));
   assert.ok(aboutSettingsHtml.includes('Üçüncü parti lisanslar ve bildirimler (NOTICE)'));
   assert.ok(aboutSettingsHtml.includes('TradingView Lightweight Charts'));
 });

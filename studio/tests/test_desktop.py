@@ -148,7 +148,7 @@ def test_lock_normalization_access_denied_and_focus_mock(
         ctypes, "get_last_error", lambda: desktop._ERROR_ACCESS_DENIED, raising=False
     )
     assert lock_a.acquire() is False
-    assert desktop._focus_existing_window("Crocodile Studio") is True
+    assert desktop._focus_existing_window("Panoptes") is True
     desktop._show_error_box("test err")
     assert any(c[0] == "SetForegroundWindow" and c[1] == 1234 for c in calls)
     assert any(c[0] == "MessageBoxW" for c in calls)
@@ -196,7 +196,7 @@ def test_desktop_main_cli_headless_collision_and_gui_lifecycle(
         log_calls.append(state_dir)
         return state_dir / "studio.log"
 
-    def fake_focus(title: str = "Crocodile Studio") -> bool:
+    def fake_focus(title: str = "Panoptes") -> bool:
         focused.append(title)
         return True
 
@@ -220,7 +220,7 @@ def test_desktop_main_cli_headless_collision_and_gui_lifecycle(
     monkeypatch.setattr(sys, "argv", ["desktop.py", "--state-dir", str(tmp_path / "busy")])
     desktop.main()
     assert log_calls == []
-    assert focused == ["Crocodile Studio"]
+    assert focused == ["Panoptes"]
 
     # Mocked GUI launch invokes webview and stops backend cleanly
     class ReadyLock(BusyLock):

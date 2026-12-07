@@ -1,4 +1,4 @@
-"""Build standalone Crocodile Studio Windows .exe using PyInstaller."""
+"""Build standalone Panoptes Windows .exe using PyInstaller."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _load_app_version() -> str:
 
 
 APP_VERSION = _load_app_version()
-EXE_NAME = f"Crocodile-Studio-{APP_VERSION}-win64"
+EXE_NAME = f"Panoptes-{APP_VERSION}-win64"
 
 STUDIO_MODULES = [
     "__init__",
@@ -116,6 +116,23 @@ def main() -> None:
     work_dir.mkdir(parents=True, exist_ok=True)
     spec_dir.mkdir(parents=True, exist_ok=True)
 
+    version_file = spec_dir / "windows-version.txt"
+    version_parts = (*map(int, APP_VERSION.split(".")), 0)
+    version_file.write_text(
+        f"""VSVersionInfo(
+    ffi=FixedFileInfo(filevers={version_parts}, prodvers={version_parts},
+                      mask=0x3F, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
+    kids=[StringFileInfo([StringTable("040904B0", [
+        StringStruct("FileDescription", "Panoptes"),
+        StringStruct("FileVersion", "{APP_VERSION}"),
+        StringStruct("OriginalFilename", "{EXE_NAME}.exe"),
+        StringStruct("ProductName", "Panoptes"),
+        StringStruct("ProductVersion", "{APP_VERSION}")])]),
+        VarFileInfo([VarStruct("Translation", [1033, 1200])])])
+""",
+        encoding="utf-8",
+    )
+
     cmd = [
         sys.executable,
         "-m",
@@ -126,6 +143,8 @@ def main() -> None:
         "--clean",
         "--name",
         EXE_NAME,
+        "--version-file",
+        str(version_file),
         "--icon",
         str(ICON_PATH),
         "--distpath",

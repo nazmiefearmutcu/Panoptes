@@ -50,7 +50,7 @@ export function Settings({
   return (
     <ModalDialog className="dialog settings-drawer" ariaLabel="Ayarlar" onClose={close}>
       <div className="dialog-title">
-        <div><h2>Ayarlar</h2><p>Crocodile Studio {__STUDIO_VERSION__}</p></div>
+        <div><h2>Ayarlar</h2><p>Panoptes {__STUDIO_VERSION__}</p></div>
         <button type="button" className="tool" aria-label="Kapat" onClick={close}><X size={20} /></button>
       </div>
       <div className="tv-settings-tabs" role="tablist" aria-label="Ayar sekmeleri">
@@ -137,7 +137,7 @@ export function Settings({
         </>}
 
         {tab === 'about' && <>
-          <p className="muted">Crocodile Studio {__STUDIO_VERSION__}</p>
+          <p className="muted">Panoptes {__STUDIO_VERSION__}</p>
           <button type="button" className="quiet-button negative" onClick={() => { resetStudioStorage(); location.reload(); }}>
             <RotateCcw size={14} /> Tüm çalışma alanı tercihlerini sıfırla
           </button>

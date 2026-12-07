@@ -1,4 +1,4 @@
-name: Crocodile Studio CI
+name: Panoptes CI
 
 on:
   push:

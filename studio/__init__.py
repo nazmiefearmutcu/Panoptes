@@ -1,4 +1,4 @@
-"""Crocodile Studio desktop and web terminal package."""
+"""Panoptes desktop and web terminal package."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _load_studio_version() -> str:
                         return version
             except (OSError, ValueError):
                 pass
-    return "0.17.0"
+    return "0.17.1"
 
 
 STUDIO_VERSION: str = _load_studio_version()

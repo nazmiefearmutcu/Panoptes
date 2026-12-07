@@ -1,4 +1,4 @@
-"""Loopback HTTP entry point for Crocodile Studio."""
+"""Loopback HTTP entry point for Panoptes."""
 
 # ruff: noqa: RUF001
 from __future__ import annotations
@@ -106,6 +106,7 @@ HOST = "127.0.0.1"
 DEFAULT_PORT = 8787
 FROZEN = getattr(sys, "frozen", False)
 BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+# Retain the original profile and alert database across the Panoptes upgrade.
 USER_APP_DIR = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Crocodile Studio"
 DEFAULT_DIST = (
     (BUNDLE_ROOT / "studio" / "dist") if FROZEN else (Path(__file__).resolve().parent / "dist")
@@ -169,9 +170,7 @@ async def _local_requests(
         else:
             allowed = {HOST, "localhost"}
         if len(hosts) != 1 or hosts[0].lower() not in allowed:
-            raise ApiError(
-                403, "invalid_host", "Crocodile Studio yalnızca yerel bağlantıları kabul eder."
-            )
+            raise ApiError(403, "invalid_host", "Panoptes yalnızca yerel bağlantıları kabul eder.")
         if request.method in {"POST", "PATCH", "DELETE"}:
             origins = request.headers.getall("Origin", [])
             fetch_site = request.headers.get("Sec-Fetch-Site")
@@ -808,7 +807,7 @@ def create_app(
 
 
 def _probe_existing_studio(host: str, port: int) -> bool:
-    """Return True if a Crocodile Studio instance is already answering on host:port."""
+    """Return True if a Panoptes instance is already answering on host:port."""
     try:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(f"http://{host}:{port}/api/health", timeout=0.8) as resp:
@@ -850,7 +849,7 @@ def main() -> None:
 
     if FROZEN and _probe_existing_studio(HOST, port):
         url = f"http://{HOST}:{port}/"
-        print(f"Crocodile Studio zaten calisiyor: {url}", flush=True)
+        print(f"Panoptes zaten calisiyor: {url}", flush=True)
         if open_browser:
             webbrowser.open(url)
         return
@@ -862,7 +861,7 @@ def main() -> None:
             "\n".join(
                 [
                     "==============================================",
-                    f"  Crocodile Studio {STUDIO_VERSION} (Engine {__version__})",
+                    f"  Panoptes {STUDIO_VERSION} (Engine {__version__})",
                     f"  Adres : {url}",
                     f"  Veri  : {args.state_dir or DEFAULT_STATE_DIR}",
                     "  Kapatmak icin bu pencereyi kapatin (Ctrl+C)",
@@ -886,7 +885,7 @@ def main() -> None:
             print=started,
         )
     except Exception as exc:
-        log.exception("Crocodile Studio baslatilamadi: %s", exc)
+        log.exception("Panoptes baslatilamadi: %s", exc)
         if FROZEN and sys.stdin is not None and sys.stdin.isatty():
             input("\nHata olustu. Cikmak icin Enter'a basin...")
         raise
