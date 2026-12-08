@@ -21,6 +21,9 @@ Frontend Bileşenleri
 
 5. Vite & TypeScript (geliştirme/derleme araçları) — MIT / Apache-2.0
 
+6. GitHub logosu (Primer Octicons, mark-github-16) — © GitHub, Inc.
+   https://github.com/primer/octicons
+
 Backend & Masaüstü Bileşenleri
 ------------------------------
 - Crocodile Engine (`crocodile`) — Proje içi piyasa veri motoru (`LICENSE`)

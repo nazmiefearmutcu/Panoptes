@@ -152,6 +152,12 @@ test('TechnicalAlerts and Settings render accessible status, metrics, and prefer
   assert.ok(aboutSettingsHtml.includes('Panoptes'));
   assert.ok(aboutSettingsHtml.includes('Üçüncü parti lisanslar ve bildirimler (NOTICE)'));
   assert.ok(aboutSettingsHtml.includes('TradingView Lightweight Charts'));
+
+  for (const html of [appearanceSettingsHtml, chartSettingsHtml, aboutSettingsHtml]) {
+    assert.ok(html.includes('Panoptes’i beğendiysen GitHub’da bir yıldız vermen beni çok mutlu eder.'));
+    assert.ok(html.includes('href="https://github.com/nazmiefearmutcu/Panoptes" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(html.includes('GitHub’da aç'));
+  }
 });
 
 test('TickerIcon, SharedDrawingBar, and categorized SymbolDialog render expected UI elements', () => {

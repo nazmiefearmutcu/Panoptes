@@ -185,6 +185,10 @@
   .settings-body { display: grid; gap: 12px; padding: 2px 17px 19px; }
   .settings-body > p { font-size: 12px; }
   .settings-body h3 { font-size: 14px; margin-top: 6px; }
+  .settings-github { display: grid; justify-items: start; gap: 6px; border-top: 1px solid var(--stroke); padding-top: 12px; }
+  .settings-github p { color: var(--soft); font-size: 12px; line-height: 1.5; }
+  .settings-github a { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; color: var(--ink); font-size: 13px; font-weight: 600; }
+  .settings-github svg { color: #fff; }
 }
 
 @layer chart {

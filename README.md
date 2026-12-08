@@ -10,7 +10,7 @@
 
 Download the standalone single-file desktop application from the [GitHub Releases](https://github.com/nazmiefearmutcu/Panoptes/releases) page:
 
-- **`Panoptes-0.17.1-win64.exe`** — no Python, Node.js, or manual setup required.
+- **`Panoptes-0.17.2-win64.exe`** — no Python, Node.js, or manual setup required.
 - Double-clicking launches **Panoptes** directly in its own native desktop window (no browser tab or terminal window).
 - Optional `--headless` launches the local backend server only (`http://127.0.0.1:8787/`).
 - User settings, watchlists, drawings, and local state are saved under `%LOCALAPPDATA%\Crocodile Studio`.
