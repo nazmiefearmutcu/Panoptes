@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { UTCTimestamp } from 'lightweight-charts';
 import { findBarIndex, findByTime, lowerBound } from '../../src/binary-search';
 import { amount, barsUrl, inferSymbolMode, livePrice, percent, price, shortSymbol, stockIntervals, timestamp, wantsFullHistory, type Bar, type ChartType, type Interval, type Mode, type SessionSchedule } from '../../src/data';
 
@@ -320,7 +321,7 @@ test('only Yahoo pre/post candles without reported volume use the body for the p
     time: 1779397200, open: 219.52, high: 306.18, low: 219.37, close: 219.4969, volume: null, session: 'post',
     feed: { id: 'yahoo_chart:extended', provider: 'yahoo_chart', scope: 'extended', transport: 'poll', session: 'extended', adjustment: 'raw' },
   } satisfies Bar);
-  const body = { time: origin.time, open: origin.open, high: origin.open, low: origin.close, close: origin.close };
+  const body = { time: origin.time as UTCTimestamp, open: origin.open, high: origin.open, low: origin.close, close: origin.close };
   const raw = { ...body, high: origin.high, low: origin.low };
   const { volume, ...slim } = origin; // A compact API or cache entry may omit null fields.
   for (const bar of [origin, { ...origin, session: 'pre', volume: 0 } as Bar, slim as Bar]) {
