@@ -108,6 +108,7 @@ function sanitizeUiPreferences(raw: unknown): UiPreferences {
   return {
     panePriceBorder: typeof raw.panePriceBorder === 'boolean' ? raw.panePriceBorder : DEFAULT_UI_PREFERENCES.panePriceBorder,
     showSessionBar: typeof raw.showSessionBar === 'boolean' ? raw.showSessionBar : DEFAULT_UI_PREFERENCES.showSessionBar,
+    showUnreportedVolumeWicks: raw.showUnreportedVolumeWicks === true,
     detailedStatus: typeof raw.detailedStatus === 'boolean' ? raw.detailedStatus : DEFAULT_UI_PREFERENCES.detailedStatus,
   };
 }

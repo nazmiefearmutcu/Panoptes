@@ -111,6 +111,11 @@ export function Settings({
             <span>Grafik altında ayrıntılı veri kaynağı ve bağlantı durumunu göster</span>
           </label>
           <label className="tv-input-check">
+            <input type="checkbox" checked={uiPrefs.showUnreportedVolumeWicks}
+              onChange={event => setUiPrefs?.({ ...uiPrefs, showUnreportedVolumeWicks: event.target.checked })} />
+            <span>Hacmi bildirilmeyen seans dışı mumlarda fitilleri göster</span>
+          </label>
+          <label className="tv-input-check">
             <input type="checkbox" checked={extendedHours}
               onChange={event => setExtendedHours?.(event.target.checked)} />
             <span>ABD hisselerinde seans dışı (pre/post) saatleri dahil et</span>

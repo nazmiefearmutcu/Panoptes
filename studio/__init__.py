@@ -23,7 +23,7 @@ def _load_studio_version() -> str:
                         return version
             except (OSError, ValueError):
                 pass
-    return "0.17.2"
+    return "0.17.3"
 
 
 STUDIO_VERSION: str = _load_studio_version()

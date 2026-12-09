@@ -625,6 +625,7 @@ export const WorkspacePane = memo(function WorkspacePane(props: PaneProps) {
     </Suspense>
       : current && <Chart bars={bands} liveBars={liveBars} interval={interval} stock={mode === 'stock'} vwapTimeZone={vwapTimeZone}
       futureSessions={chart.data?.futureSessions} type={layout <= 2 ? type : 'candles'} appearance={appearance} studies={renderedStudies}
+      showUnreportedVolumeWicks={uiPrefs.showUnreportedVolumeWicks}
       drawings={visibleDrawings} setDrawings={next => props.setDrawings(drawingKey, next)}
       drawingMode={props.drawingMode} onDrawingModeChange={props.onDrawingModeChange} drawingMagnet={props.drawingMagnet}
       compareBars={compare.data?.bars ?? noBars} comparison={comparison ? shortSymbol(comparison) : undefined}

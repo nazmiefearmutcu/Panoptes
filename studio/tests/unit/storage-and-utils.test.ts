@@ -5,7 +5,7 @@ import { amount, barsUrl, inferSymbolMode, livePrice, percent, price, shortSymbo
 
 type TestSlot = { symbol: string; interval: Interval; mode?: Mode };
 type TestPreset = { name: string; mode: Mode; layout: 1 | 2 | 4 | 8 | 16; slots: TestSlot[] };
-import { chartTypeGroups, chartTypes, isTransformedChartType, transformSeriesData } from '../../src/chart-series';
+import { chartTypeGroups, chartTypes, isTransformedChartType, singlePointForType, transformSeriesData } from '../../src/chart-series';
 import { CHART_APPEARANCE_PRESETS, DEFAULT_CHART_APPEARANCE, DEFAULT_UI_PREFERENCES } from '../../src/chart-theme';
 import { formatMeasureParts } from '../../src/Drawings';
 import { formatSessionClock, formatSessionCountdown, formatSessionDayTag, resolveSessionWindows } from '../../src/stock-sessions';
@@ -268,6 +268,8 @@ test('chart appearance, ui prefs, presets, chart types, inferSymbolMode, and for
   const prefs = validateStored('ui-prefs', { panePriceBorder: false, detailedStatus: true }, DEFAULT_UI_PREFERENCES);
   assert.equal(prefs.panePriceBorder, false);
   assert.equal(prefs.detailedStatus, true);
+  assert.equal(prefs.showUnreportedVolumeWicks, false);
+  assert.equal(validateStored('ui-prefs', { showUnreportedVolumeWicks: true }, DEFAULT_UI_PREFERENCES).showUnreportedVolumeWicks, true);
 
   const mixedPreset = validateStored<TestPreset[]>('presets', [{
     name: 'Karışık 2',
@@ -311,4 +313,37 @@ test('chart appearance, ui prefs, presets, chart types, inferSymbolMode, and for
   }
   assert.equal(isTransformedChartType('heikin'), true);
   assert.equal(isTransformedChartType('candles'), false);
+});
+
+test('only Yahoo pre/post candles without reported volume use the body for the plotted price range', () => {
+  const origin: Bar = Object.freeze({
+    time: 1779397200, open: 219.52, high: 306.18, low: 219.37, close: 219.4969, volume: null, session: 'post',
+    feed: { id: 'yahoo_chart:extended', provider: 'yahoo_chart', scope: 'extended', transport: 'poll', session: 'extended', adjustment: 'raw' },
+  } satisfies Bar);
+  const body = { time: origin.time, open: origin.open, high: origin.open, low: origin.close, close: origin.close };
+  const raw = { ...body, high: origin.high, low: origin.low };
+  const { volume, ...slim } = origin; // A compact API or cache entry may omit null fields.
+  for (const bar of [origin, { ...origin, session: 'pre', volume: 0 } as Bar, slim as Bar]) {
+    assert.deepEqual(singlePointForType(bar, 'candles'), body);
+    assert.deepEqual(singlePointForType(bar, 'candles', true), raw);
+    for (const style of ['candles', 'hollow', 'volumeCandles'] as const) {
+      const plotted = transformSeriesData([bar], style, DEFAULT_CHART_APPEARANCE);
+      assert.deepEqual(plotted, [{ ...plotted[0], ...body }]);
+      const expanded = transformSeriesData([bar], style, DEFAULT_CHART_APPEARANCE, true);
+      assert.deepEqual(expanded, [{ ...expanded[0], ...raw }]);
+    }
+  }
+  for (const bar of [
+    { ...origin, volume: 1 }, { ...origin, session: 'regular' }, { ...origin, session: 'overnight' },
+    { ...origin, feed: undefined }, { ...origin, feed: { ...origin.feed!, provider: 'alpaca' } },
+  ] satisfies Bar[]) {
+    assert.deepEqual(singlePointForType(bar, 'candles'), raw);
+  }
+  for (const style of Object.keys(chartTypes) as ChartType[]) {
+    if (style === 'candles' || style === 'hollow' || style === 'volumeCandles') continue;
+    assert.deepEqual(transformSeriesData([origin], style, DEFAULT_CHART_APPEARANCE), transformSeriesData([origin], style, DEFAULT_CHART_APPEARANCE, true));
+  }
+  assert.deepEqual(singlePointForType({ ...origin, open: origin.close, close: origin.open }, 'candles'),
+    { ...body, open: origin.close, close: origin.open });
+  assert.equal(origin.high, 306.18);
 });

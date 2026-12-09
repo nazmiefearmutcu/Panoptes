@@ -1,4 +1,4 @@
-# Panoptes 0.17.2
+# Panoptes 0.17.3
 
 [Web uygulaması](https://panoptes.com.tr/) · [Windows sürümleri](https://github.com/nazmiefearmutcu/Panoptes/releases)
 
@@ -13,7 +13,7 @@ Crocodile Engine (`0.6.0`) üzerinde çalışan, Edge WebView2 tabanlı yerel Wi
 
 ## Windows Masaüstü `.exe` ile Çalıştırma
 
-GitHub Releases sayfasından `Panoptes-0.17.2-win64.exe` dosyasını indirip doğrudan çift tıklayabilirsiniz:
+GitHub Releases sayfasından `Panoptes-0.17.3-win64.exe` dosyasını indirip doğrudan çift tıklayabilirsiniz:
 
 - Harici Python, Node.js veya kurulum gerektirmez (Windows yerleşik Microsoft Edge WebView2 çalışma zamanını kullanır).
 - Durum, log (`studio.log`), alarm veritabanı (`alerts.sqlite3`), WebView2 profili ve kullanıcı verileri `%LOCALAPPDATA%\Crocodile Studio` altında saklanır.
@@ -79,7 +79,7 @@ uv run --no-dev python studio/tools/smoke_release.py "$env:TEMP\studio-release.z
 uv run python studio/tools/build_exe.py
 ```
 
-`.exe` çıktısı ve SHA-256 özeti `dist/studio/Panoptes-0.17.2-win64.exe` ve `dist/studio/SHA256SUMS.txt` yollarında üretilir (`--output-dir` veya `STUDIO_OUTPUT_DIR` ile değiştirilebilir).
+`.exe` çıktısı ve SHA-256 özeti `dist/studio/Panoptes-0.17.3-win64.exe` ve `dist/studio/SHA256SUMS.txt` yollarında üretilir (`--output-dir` veya `STUDIO_OUTPUT_DIR` ile değiştirilebilir).
 
 ## Atıflar ve Üçüncü Parti Lisanslar
 

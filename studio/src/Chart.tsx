@@ -6,7 +6,7 @@ import {
 } from 'lightweight-charts';
 import { BellPlus, ChevronsRight, ImageDown, Maximize, Palette, RotateCcw, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { findBarIndex } from './binary-search';
-import { applySeriesAppearance, buildMainSeries, chartTypes, isTransformedChartType, singlePointForType, transformSeriesData } from './chart-series';
+import { applySeriesAppearance, bodyOnlyCandle, buildMainSeries, chartTypes, isTransformedChartType, singlePointForType, transformSeriesData } from './chart-series';
 import { baseChartOptions, DEFAULT_CHART_APPEARANCE, type ChartAppearance } from './chart-theme';
 import { livePrice, price, type Bar, type ChartType, type Drawing, type Interval } from './data';
 import { localChartTick, projectedChartTime, projectedTimeLabel } from './chart-time';
@@ -47,6 +47,7 @@ type Props = {
   futureSessions?: number[];
   type: ChartType;
   appearance?: ChartAppearance;
+  showUnreportedVolumeWicks: boolean;
   studies: StudyInstance[];
   drawings: Drawing[];
   setDrawings: (drawings: Drawing[]) => void;
@@ -80,7 +81,7 @@ type FutureCursor = { time: number; interval: Interval; x: number; paneLeft: num
 type ContextMenuState = { x: number; y: number; price?: number };
 
 export function Chart({
-  bars, interval, stock, vwapTimeZone, futureSessions, type, appearance = DEFAULT_CHART_APPEARANCE,
+  bars, interval, stock, vwapTimeZone, futureSessions, type, appearance = DEFAULT_CHART_APPEARANCE, showUnreportedVolumeWicks,
   studies, drawings, setDrawings, drawingMode, onDrawingModeChange, drawingMagnet,
   compareBars, comparison, replay, log, onToggleLog, onOpenAppearance, onOpenIndicators,
   section, compact, loadOlder, liveBars, liveRevision,
@@ -102,6 +103,7 @@ export function Chart({
   const compare = useRef<ISeriesApi<'Line'> | null>(null);
   const firstTime = useRef<number | undefined>(undefined);
   const renderedBars = useRef<Bar[]>([]);
+  const renderedWicks = useRef(showUnreportedVolumeWicks);
   const renderedLiveRevision = useRef<number | undefined>(undefined);
   const wasReplay = useRef(false);
   const renderedLive = useRef(new Map<number, Bar>());
@@ -337,7 +339,7 @@ export function Chart({
     }));
     applySeriesAppearance(primary, type, appearance, baselineBase);
     if (isTransformedChartType(type) && mergedBars.length) {
-      primary.setData(transformSeriesData(mergedBars, type, appearance));
+      primary.setData(transformSeriesData(mergedBars, type, appearance, showUnreportedVolumeWicks));
     }
   }, [appearance, type, showSeconds, baselineBase]);
 
@@ -401,7 +403,8 @@ export function Chart({
     const previous = firstTime.current;
     const first = bars[0]?.time;
     const priorBars = renderedBars.current;
-    const reset = renderedLiveRevision.current !== liveRevision;
+    const reset = renderedLiveRevision.current !== liveRevision || renderedWicks.current !== showUnreportedVolumeWicks;
+    renderedWicks.current = showUnreportedVolumeWicks;
     renderedLiveRevision.current = liveRevision;
     renderedBars.current = bars;
     const changed = bars.findIndex((bar, index) => bar !== priorBars[index]);
@@ -414,7 +417,7 @@ export function Chart({
         const historical = index < priorBars.length - 1 || renderedLive.current.size > 0;
         const prior = priorBars[index];
         if (prior === bar) continue;
-        main.current.update(singlePointForType(bar, type), historical);
+        main.current.update(singlePointForType(bar, type, showUnreportedVolumeWicks), historical);
       }
       return;
     }
@@ -422,7 +425,7 @@ export function Chart({
     const range = prepended ? scale.getVisibleLogicalRange() : null;
     const index = range && previous !== undefined ? scale.timeToIndex(time(previous)) : null;
     if (type === 'baseline' && bars[0]) main.current.applyOptions({ baseValue: { type: 'price', price: bars[0].close } });
-    main.current.setData(transformSeriesData(bars, type, appearanceRef.current));
+    main.current.setData(transformSeriesData(bars, type, appearanceRef.current, showUnreportedVolumeWicks));
     if (bars.length && (previous === undefined || replay || wasReplay.current)) {
       const count = Math.max(40, Math.min(130, Math.floor(scale.width() / 7)));
       scale.setVisibleLogicalRange({ from: Math.max(0, bars.length - count), to: bars.length + 5 });
@@ -437,13 +440,13 @@ export function Chart({
     wasReplay.current = replay;
     renderedLive.current.clear();
     if (!replay && bars.length) checkLeftEdgeRef.current?.();
-  }, [bars, type, structureKey, compareOn, replay, liveRevision]);
+  }, [bars, type, structureKey, compareOn, replay, liveRevision, showUnreportedVolumeWicks]);
 
   // Apply live ticks to main price series
   useEffect(() => {
     if (!main.current || !liveBars?.length || replay) return;
     if (isTransformedChartType(type)) {
-      main.current.setData(transformSeriesData(mergedBars, type, appearanceRef.current));
+      main.current.setData(transformSeriesData(mergedBars, type, appearanceRef.current, showUnreportedVolumeWicks));
       return;
     }
     const applied = renderedLive.current;
@@ -456,11 +459,11 @@ export function Chart({
       const already = applied.get(bar.time);
       if (already === bar || (bar.time < newest && !already)) continue;
       const updateHistory = bar.time < newest;
-      main.current.update(singlePointForType(bar, type), updateHistory);
+      main.current.update(singlePointForType(bar, type, showUnreportedVolumeWicks), updateHistory);
       applied.set(bar.time, bar);
       newest = Math.max(newest, bar.time);
     }
-  }, [bars, liveBars, mergedBars, type, structureKey, compareOn, replay, liveRevision]);
+  }, [bars, liveBars, mergedBars, type, structureKey, compareOn, replay, liveRevision, showUnreportedVolumeWicks]);
 
   // Sync computed indicator series, styles, volume, and delta
   useEffect(() => {
@@ -635,6 +638,7 @@ export function Chart({
         {activeBar.session && <span className={`chart-session-${activeBar.session}`}>{sessionLabels[activeBar.session]}</span>}
         <span><i>A</i> {livePrice(activeBar.open)}</span><span><i>Y</i> {livePrice(activeBar.high)}</span>
         <span><i>D</i> {livePrice(activeBar.low)}</span><span><i>K</i> {livePrice(activeBar.close)}</span>
+        {bodyOnlyCandle(activeBar, type, showUnreportedVolumeWicks) && <span title="Yüksek ve düşük değerler, Yahoo Chart tarafından bildirilen ham fiyatlardır.">Yalnızca gövde · Ham OHLC</span>}
         {!compact && drawingContext?.indicators.overlays.map(overlay => {
           const liveInstance = studies.find(s => s.id === overlay.id) ?? overlay;
           return <OverlayIndicatorValues key={overlay.id} instance={liveInstance} bar={activeBar}

@@ -217,13 +217,28 @@ function rangeSeriesBars(bars: readonly Bar[]) {
   return out;
 }
 
-export function singlePointForType(bar: Bar, type: ChartType): ChartSeriesPoint {
+export function bodyOnlyCandle(bar: Bar, type: ChartType, showUnreportedVolumeWicks: boolean): boolean {
+  return !showUnreportedVolumeWicks && (type === 'candles' || type === 'hollow' || type === 'volumeCandles') &&
+    bar.feed?.provider === 'yahoo_chart' && (bar.session === 'pre' || bar.session === 'post') &&
+    (bar.volume == null || bar.volume === 0);
+}
+
+function candlePoint(bar: Bar, type: ChartType, showUnreportedVolumeWicks: boolean) {
+  const bodyOnly = bodyOnlyCandle(bar, type, showUnreportedVolumeWicks);
+  return {
+    time: t(bar.time), open: bar.open, close: bar.close,
+    high: bodyOnly ? Math.max(bar.open, bar.close) : bar.high,
+    low: bodyOnly ? Math.min(bar.open, bar.close) : bar.low,
+  };
+}
+
+export function singlePointForType(bar: Bar, type: ChartType, showUnreportedVolumeWicks = false): ChartSeriesPoint {
   const time = t(bar.time);
   switch (type) {
     case 'candles':
     case 'bars':
     case 'hlcBars':
-      return { time, open: bar.open, high: bar.high, low: bar.low, close: bar.close };
+      return candlePoint(bar, type, showUnreportedVolumeWicks);
     case 'hlcArea':
       return { time, value: (bar.high + bar.low + bar.close) / 3 };
     default:
@@ -231,19 +246,19 @@ export function singlePointForType(bar: Bar, type: ChartType): ChartSeriesPoint 
   }
 }
 
-export function transformSeriesData(bars: readonly Bar[], type: ChartType, app: ChartAppearance): ChartSeriesPoint[] {
+export function transformSeriesData(bars: readonly Bar[], type: ChartType, app: ChartAppearance, showUnreportedVolumeWicks = false): ChartSeriesPoint[] {
   switch (type) {
     case 'candles':
     case 'bars':
     case 'hlcBars':
-      return bars.map(bar => ({ time: t(bar.time), open: bar.open, high: bar.high, low: bar.low, close: bar.close }));
+      return bars.map(bar => candlePoint(bar, type, showUnreportedVolumeWicks));
     case 'hollow':
       return bars.map((bar, index) => {
         const prevClose = index > 0 ? bars[index - 1].close : bar.open;
         const upMove = bar.close >= prevClose;
         const c = upMove ? app.upColor : app.downColor;
         return {
-          time: t(bar.time), open: bar.open, high: bar.high, low: bar.low, close: bar.close,
+          ...candlePoint(bar, type, showUnreportedVolumeWicks),
           color: bar.close >= bar.open ? 'transparent' : c,
           borderColor: c,
           wickColor: upMove ? app.wickUpColor : app.wickDownColor,
@@ -262,7 +277,7 @@ export function transformSeriesData(bars: readonly Bar[], type: ChartType, app: 
         const alpha = Math.max(0.22, Math.min(1, ratio * 0.6));
         const base = bar.close >= bar.open ? app.upColor : app.downColor;
         return {
-          time: t(bar.time), open: bar.open, high: bar.high, low: bar.low, close: bar.close,
+          ...candlePoint(bar, type, showUnreportedVolumeWicks),
           color: hexAlpha(base, alpha),
           borderColor: hexAlpha(bar.close >= bar.open ? app.borderUpColor : app.borderDownColor, Math.max(0.45, alpha)),
           wickColor: bar.close >= bar.open ? app.wickUpColor : app.wickDownColor,

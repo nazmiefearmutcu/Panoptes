@@ -86,12 +86,14 @@ export type UiPreferences = {
   panePriceBorder: boolean;
   showSessionBar: boolean;
   detailedStatus: boolean;
+  showUnreportedVolumeWicks: boolean;
 };
 
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   panePriceBorder: true,
   showSessionBar: true,
   detailedStatus: false,
+  showUnreportedVolumeWicks: false,
 };
 
 export function baseChartOptions(options: {
