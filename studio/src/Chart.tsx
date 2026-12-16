@@ -647,7 +647,14 @@ export function Chart({
         })}
         {comparison && <span style={{ color: '#e9a9ca' }}>{comparison} %</span>}
       </div>}
-      <div className="chart-host" aria-label="Etkileşimli fiyat grafiği" ref={host} />
+      <div className="chart-host" aria-label="Etkileşimli fiyat grafiği" ref={host}>
+        {/* The time scale is measured from the chart host, independent of surrounding toolbars. */}
+        {futureTime && <time className="chart-future-time" dateTime={new Date(futureTime.time * 1000).toISOString()}
+          style={{ left: futureTime.paneLeft + futureTime.x, bottom: futureTime.bottom, maxWidth: futureTime.width,
+            transform: `translateX(clamp(${-futureTime.x}px, -50%, calc(${futureTime.width - futureTime.x}px - 100%)))` }}>
+          {projectedTimeLabel(futureTime.time, interval, stock)}
+        </time>}
+      </div>
       <div className="chart-corner-tools">
         <button className="tool" type="button" onClick={() => api.current?.timeScale().fitContent()} disabled={!bars.length} aria-label="Tüm geçmişi sığdır" title="Tüm geçmişi sığdır"><Scan size={15} /></button>
         {!compact && <>
@@ -658,11 +665,6 @@ export function Chart({
       {drawingContext && <IndicatorLegends chart={drawingContext.chart} indicators={drawingContext.indicators}
         studies={studies} host={drawingContext.host} computedMap={computed} barIndex={mergedIndex}
         deltaPane={deltaLegend} onToggleVisible={onToggleStudyVisible} onConfigure={onConfigureStudy} onRemove={onRemoveStudy} />}
-      {futureTime && <time className="chart-future-time" dateTime={new Date(futureTime.time * 1000).toISOString()}
-        style={{ left: futureTime.paneLeft + futureTime.x, bottom: futureTime.bottom, maxWidth: futureTime.width,
-          transform: `translateX(clamp(${-futureTime.x}px, -50%, calc(${futureTime.width - futureTime.x}px - 100%)))` }}>
-        {projectedTimeLabel(futureTime.time, interval, stock)}
-      </time>}
       {alertAt && !replay && !compact && <button ref={alarmBtnRef} className="axis-alarm" type="button"
         style={{ top: 0, display: 'none' }} aria-label="Bu fiyata alarm kur"
         onClick={() => { if (alarmPriceRef.current != null) alertAt(alarmPriceRef.current); }}><BellPlus size={14} /></button>}

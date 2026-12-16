@@ -299,7 +299,7 @@
   .axis-alarm { position: absolute; z-index: 5; inset-inline-end: 6px; translate: 0 -50%; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid #69998f; border-radius: 5px; background: #1a403e; color: var(--mint); }
   .chart-latest { position: absolute; z-index: 4; inset-inline-end: 86px; inset-block-end: 33px; background: #16283e; }
   .chart-stage.drawing { cursor: crosshair; }
-  .chart-host { width: 100%; height: 100%; }
+  .chart-host { position: relative; width: 100%; height: 100%; }
   .chart-corner-tools {
     position: absolute; z-index: 4; top: 6px; right: 72px;
     display: inline-flex; align-items: center; gap: 2px; padding: 2px;

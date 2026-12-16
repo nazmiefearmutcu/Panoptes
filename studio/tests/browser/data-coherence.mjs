@@ -474,6 +474,31 @@ async function mixedWorkspaceSymbolDialogAndDrawingFlow() {
     const stage = page.locator('.workspace-pane[data-mode="stock"] .chart-stage');
     const box = await stage.boundingBox();
     assert.ok(box);
+    // Reproduce a toolbar below the canvas. The projected label belongs on the time axis.
+    const host = stage.locator('.chart-host');
+    await host.evaluate(el => { el.style.bottom = '37px'; });
+    const pane = host.locator('tr:first-child td:nth-child(2) canvas').first();
+    const plot = await pane.boundingBox();
+    assert.ok(plot);
+    const y = plot.y + plot.height * 0.4;
+    await page.mouse.move(plot.x + plot.width * 0.65, y);
+    await page.mouse.down();
+    await page.mouse.move(plot.x + plot.width * 0.3, y, { steps: 10 });
+    await page.mouse.up();
+    const future = stage.locator('.chart-future-time');
+    await page.mouse.move(plot.x + plot.width * 0.82, y);
+    await future.waitFor();
+    const label = await future.boundingBox();
+    const bounds = await host.boundingBox();
+    assert.ok(label && bounds);
+    assert.ok(label.y + label.height <= bounds.y + bounds.height && label.y > bounds.y + bounds.height - 32);
+    const firstTime = await future.getAttribute('datetime');
+    await page.mouse.move(plot.x + plot.width * 0.9, y);
+    await page.waitForFunction(previous => {
+      const next = document.querySelector('.chart-future-time')?.dateTime;
+      return next && Date.parse(next) > Date.parse(previous);
+    }, firstTime);
+    await host.evaluate(el => el.style.removeProperty('bottom'));
     await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.4, { button: 'right' });
     await page.locator('.chart-context-menu').waitFor();
     await page.keyboard.press('Escape');
