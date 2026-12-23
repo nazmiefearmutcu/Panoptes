@@ -5,7 +5,7 @@ Target Stock Symbol: AAPL
 Dates Scraped: 2026-06-01 to 2026-06-05
 Total Mapped Records: 4
 Bar OHLCV Count: 4
-Database Write Path: /private/var/folders/w2/7hhrx1qn5pzff4nb56g3m45c0000gn/T/pytest-of-nazmi/pytest-395/test_live_end_to_end_proof0
+Database Write Path: /private/var/folders/w2/7hhrx1qn5pzff4nb56g3m45c0000gn/T/pytest-of-owner/pytest-395/test_live_end_to_end_proof0
 Catalog Query Result: 4 rows found in DuckDB view.
 DataFrame Output Schema & Samples:
 shape: (4, 18)

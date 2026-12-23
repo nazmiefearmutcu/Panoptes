@@ -43,7 +43,7 @@ def test_get_ipc_file_prefers_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_no_machine_home_hardcodes_in_src() -> None:
-    """Regression: production source under src/crocodile must not embed /Users/nazmi paths."""
+    """Regression: production source under src/crocodile must not embed a developer home path."""
     root = os.path.join(os.path.dirname(__file__), "..", "..", "src", "crocodile")
     root = os.path.abspath(root)
     assert os.path.isdir(root), f"package source not found at {root}"
@@ -55,6 +55,6 @@ def test_no_machine_home_hardcodes_in_src() -> None:
             path = os.path.join(dirpath, name)
             with open(path, encoding="utf-8") as f:
                 text = f.read()
-            if "/Users/nazmi/" in text:
+            if "/Users/" in text:
                 offenders.append(path)
     assert offenders == []

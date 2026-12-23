@@ -95,7 +95,7 @@ def api_server(mock_rpc: tuple[str, int], tmp_path: Path) -> Generator[str, None
         # is not in a subprocess; and `_allow_simulation()` reads this and nothing else.
         env["ALLOW_SIMULATION"] = "true"
 
-        # The fork spawned `/Users/nazmi/Desktop/Stockodile/.venv/bin/stockodile_runner.py`,
+        # The fork spawned `/Users/owner/Desktop/Stockodile/.venv/bin/stockodile_runner.py`,
         # an absolute path into a checkout that no longer exists — so every test
         # behind this fixture could only ever have passed on one machine, in one
         # directory. `build_server` is a factory rather than a module-level app, so
