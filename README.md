@@ -274,4 +274,4 @@ Tests cover adapters, schemas, provenance, query boundaries, sequence handling, 
 
 [Apache License 2.0](LICENSE).
 
-Created By Aylin (Nazmi Efe Armutcu)
+Created By Aylin (Entropiy)
