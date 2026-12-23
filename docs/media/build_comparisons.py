@@ -18,7 +18,7 @@ MUTED = '#586B65'
 RULE = '#D7DED9'
 GREEN = '#166653'
 PAPER = '#FAFBF8'
-AUTHOR = 'Created By Aylin (Nazmi Efe Armutcu)'
+AUTHOR = 'Created By Aylin (Entropiy)'
 
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'svg.fonttype': 'none'})
 
