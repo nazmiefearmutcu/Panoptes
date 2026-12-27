@@ -272,6 +272,6 @@ uv run --all-extras pytest tests/
 
 Tests cover adapters, schemas, provenance, query boundaries, sequence handling, raw capture, and replay, including cross-process byte-identity checks. Static-analysis coverage and legacy exceptions are defined in [`pyproject.toml`](pyproject.toml); see [CHANGELOG.md](CHANGELOG.md) for changes, [release notes 0.5.0](docs/release-notes-0.5.0.md) for the live layer and [release notes 0.4.0](docs/release-notes-0.4.0.md) for the current data model. [Global market coverage](docs/global-markets.md) lists the 172 exchanges in 129 countries and territories that the market reference layer knows.
 
-[Apache License 2.0](LICENSE).
+[NO CLAUDE](LICENSE).
 
 Created By Aylin (Entropiy)

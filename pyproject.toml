@@ -4,7 +4,7 @@ version = "0.6.0"
 description = "Deterministic market-data engine for crypto and equities (US and international exchanges by ISO 10383 MIC): ingest, normalize, store, replay."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
+license = { file = "LICENSE" }
 # Grounded in what the engine actually does. Nothing aspirational: every term below
 # names a surface, a format or a source that exists in this tree today.
 keywords = [
